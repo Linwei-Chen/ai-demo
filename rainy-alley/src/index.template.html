@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060a">
+<title>雨上がりの路地 — AFTER RAIN / Magic Hour</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121a33'/%3E%3Ccircle cx='43' cy='24' r='11' fill='%23ff9d62'/%3E%3Cpath d='M0 48c12-8 20-6 32-2s22 4 32-2v20H0z' fill='%230b0f18'/%3E%3Cpath d='M20 42c7-1 16-1 24 0' stroke='%23ffd9a0' stroke-width='2' stroke-linecap='round' opacity='.65'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #f4efe6;
+    --muted: rgba(244, 239, 230, 0.64);
+    --amber: #ffb06a;
+    --amber-soft: #ffd3a0;
+    --blue: #7f9bd8;
+    --hud-font: ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
+    --serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; background: #05060a; color: var(--ink);
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  body { font-family: var(--sans); user-select: none; -webkit-user-select: none; }
+  #app { position: fixed; inset: 0; }
+  #app canvas { display: block; width: 100%; height: 100%; outline: none; cursor: default; }
+
+  /* ---------- ボディカメラ HUD ---------- */
+  .hud {
+    position: fixed; inset: 0; z-index: 20; pointer-events: none;
+    font-family: var(--hud-font); font-size: 11.5px; letter-spacing: 0.09em;
+    color: rgba(246, 242, 234, 0.74);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 14px rgba(0, 0, 0, 0.45);
+    transition: opacity 0.35s ease;
+  }
+  .hud.is-off { opacity: 0; }
+  .hud-corner { position: absolute; display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+  .hud-tl { top: 24px; left: 28px; }
+  .hud-tr { top: 24px; right: 28px; color: rgba(246, 242, 234, 0.62); }
+  .hud-bl { bottom: 24px; left: 28px; font-family: var(--sans); font-size: 11px; letter-spacing: 0.14em; color: rgba(246, 242, 234, 0.6); }
+  .hud-br { bottom: 24px; right: 28px; color: rgba(246, 242, 234, 0.52); font-size: 10.5px; }
+  .rec {
+    width: 8px; height: 8px; border-radius: 50%; background: #ff4438;
+    box-shadow: 0 0 10px rgba(255, 68, 56, 0.85); animation: rec-pulse 1.7s ease-in-out infinite;
+  }
+  .rec-label { color: #ffd7cf; font-weight: 600; letter-spacing: 0.14em; }
+  .cam-id { opacity: 0.72; }
+  .hud-sep { width: 1px; height: 11px; background: rgba(255, 255, 255, 0.26); }
+  .hud-tl .time { font-variant-numeric: tabular-nums; letter-spacing: 0.12em; color: rgba(255, 250, 240, 0.86); }
+  .batt { display: inline-block; width: 22px; height: 11px; border: 1px solid rgba(255, 255, 255, 0.46); border-radius: 2.5px; position: relative; vertical-align: -1px; }
+  .batt::after { content: ""; position: absolute; right: -3.5px; top: 2.5px; width: 2px; height: 5px; background: rgba(255, 255, 255, 0.46); border-radius: 0 1px 1px 0; }
+  .batt i { display: block; height: 100%; width: 82%; margin: 1px; background: rgba(236, 243, 228, 0.72); border-radius: 1px; }
+  .pin { width: 6px; height: 6px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.66); box-shadow: 0 0 8px rgba(255, 180, 110, 0.5); }
+  .hint {
+    position: absolute; left: 50%; bottom: 72px; transform: translate(-50%, 6px);
+    padding: 8px 14px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px;
+    background: rgba(8, 10, 16, 0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font-family: var(--sans); font-size: 12px; letter-spacing: 0.1em; color: rgba(255, 248, 238, 0.86);
+    opacity: 0; transition: opacity 0.35s ease, transform 0.35s ease; white-space: nowrap;
+  }
+  .hint.is-on { opacity: 1; transform: translate(-50%, 0); }
+  @keyframes rec-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.38; } }
+
+  /* ---------- スタート画面 ---------- */
+  .start {
+    position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end;
+    padding: clamp(28px, 7vh, 78px) clamp(26px, 7vw, 104px);
+    background:
+      radial-gradient(ellipse at 72% 32%, rgba(255, 150, 96, 0.08) 0%, transparent 46%),
+      linear-gradient(180deg, rgba(4, 6, 13, 0.42) 0%, rgba(4, 6, 12, 0.16) 34%, rgba(4, 6, 12, 0.72) 72%, rgba(3, 4, 9, 0.95) 100%);
+    opacity: 1; visibility: visible; transition: opacity 0.75s ease, visibility 0.75s;
+  }
+  .start.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .start-inner { max-width: 760px; transform: translateY(0); transition: transform 0.8s cubic-bezier(.2,.7,.2,1); }
+  .start.is-hidden .start-inner { transform: translateY(16px); }
+  .eyebrow {
+    font-family: var(--hud-font); font-size: 11px; letter-spacing: 0.34em; color: var(--amber-soft);
+    text-shadow: 0 0 18px rgba(255, 160, 92, 0.4); margin-bottom: 20px;
+  }
+  h1 {
+    font-family: var(--serif); font-weight: 600; font-size: clamp(42px, 6.4vw, 86px);
+    letter-spacing: 0.06em; line-height: 1.02; margin: 0 0 22px;
+    color: #fbf5ea; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.55), 0 0 80px rgba(255, 150, 90, 0.14);
+  }
+  .lede {
+    font-family: var(--serif); font-size: clamp(14px, 1.35vw, 17px); line-height: 1.95;
+    letter-spacing: 0.09em; color: rgba(246, 240, 230, 0.76); margin: 0 0 30px; max-width: 590px;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7);
+  }
+  #enter {
+    appearance: none; -webkit-appearance: none; cursor: pointer;
+    font-family: var(--sans); font-size: 14px; letter-spacing: 0.18em; font-weight: 500;
+    color: #fff6e9; background: linear-gradient(180deg, rgba(255, 166, 100, 0.26), rgba(255, 140, 78, 0.12));
+    border: 1px solid rgba(255, 190, 134, 0.56); border-radius: 2px;
+    padding: 15px 30px 15px 32px; min-width: 250px; text-align: center;
+    box-shadow: 0 0 0 rgba(255, 160, 96, 0), inset 0 0 22px rgba(255, 170, 110, 0.06);
+    transition: background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
+  }
+  #enter:not(:disabled):hover {
+    background: linear-gradient(180deg, rgba(255, 174, 108, 0.4), rgba(255, 142, 78, 0.2));
+    border-color: rgba(255, 210, 166, 0.9);
+    box-shadow: 0 0 34px rgba(255, 150, 86, 0.24), inset 0 0 26px rgba(255, 180, 120, 0.1);
+    transform: translateY(-1px);
+  }
+  #enter:not(:disabled):active { transform: translateY(1px); }
+  #enter:disabled { cursor: progress; opacity: 0.72; border-color: rgba(180, 190, 220, 0.34); color: rgba(236, 238, 248, 0.72); background: rgba(90, 108, 158, 0.14); }
+  #enter .dots { display: inline-block; animation: dots 1.6s steps(4, end) infinite; width: 1.4em; text-align: left; overflow: hidden; vertical-align: bottom; }
+  @keyframes dots { 0% { width: 0; } 100% { width: 1.4em; } }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 28px;
+    font-size: 11.5px; letter-spacing: 0.1em; color: rgba(240, 234, 224, 0.66);
+  }
+  .controls > div { display: flex; align-items: center; gap: 6px; }
+  .controls span { margin-left: 4px; }
+  kbd {
+    font-family: var(--hud-font); font-size: 10.5px; min-width: 24px; height: 24px; padding: 0 7px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: rgba(255, 249, 240, 0.86); background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 3px; letter-spacing: 0.04em;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+  }
+  .fine { margin-top: 22px; font-size: 10.5px; letter-spacing: 0.12em; color: rgba(232, 228, 222, 0.36); }
+
+  /* ---------- エラー ---------- */
+  #fatal {
+    position: fixed; inset: 0; z-index: 99; display: flex; align-items: center; justify-content: center;
+    background: rgba(5, 6, 10, 0.94); padding: 32px; text-align: center;
+    font-family: var(--sans); color: #f6ede0; line-height: 1.9;
+  }
+  #fatal[hidden] { display: none; }
+  #fatal h2 { font-family: var(--serif); font-weight: 500; font-size: 24px; letter-spacing: 0.08em; margin: 0 0 12px; }
+  #fatal p { max-width: 560px; margin: 0 auto; color: rgba(246, 237, 224, 0.72); font-size: 13px; letter-spacing: 0.04em; }
+
+  /* クリーン撮影モード */
+  body.clean .hud, body.clean .start { display: none !important; }
+  body.no-hud .hud { display: none !important; }
+
+  @media (max-width: 720px) {
+    .hud-tr, .hud-br { display: none; }
+    .hud-tl { top: 16px; left: 16px; }
+    .hud-bl { bottom: 16px; left: 16px; }
+    .start { padding: 24px 22px 34px; }
+    .controls { gap: 8px 14px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="hud" class="hud" aria-hidden="true">
+  <div class="hud-corner hud-tl">
+    <span class="rec"></span><span class="rec-label">REC</span>
+    <span class="cam-id">BODY CAM 01</span>
+    <span class="hud-sep"></span>
+    <span class="time" id="hud-clock">18:47:12</span>
+  </div>
+  <div class="hud-corner hud-tr">
+    <span>HDR · AE</span>
+    <span class="batt"><i></i></span><span id="hud-batt">87%</span>
+  </div>
+  <div class="hud-corner hud-bl">
+    <span class="pin"></span><span>東京都・世田谷区　雨上がりの路地</span>
+  </div>
+  <div class="hud-corner hud-br">ISO 800　f/2.8　1/60　WB 5600K</div>
+  <div id="hint" class="hint">クリックで視点操作を再開</div>
+</div>
+
+<div id="start" class="start">
+  <div class="start-inner">
+    <div class="eyebrow">AFTER RAIN — MAGIC HOUR / 18:47</div>
+    <h1>雨上がりの路地</h1>
+    <p class="lede">夕暮れ、濡れたアスファルトに灯りが滲む。<br>ボディカメラを装着して、東京郊外の細い生活道路を歩く。</p>
+    <button id="enter" type="button" disabled><span id="enter-label">路地を生成中<span class="dots">…</span></span></button>
+    <div class="controls">
+      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>歩く</span></div>
+      <div><kbd>マウス</kbd><span>見回す</span></div>
+      <div><kbd>Shift</kbd><span>早歩き</span></div>
+      <div><kbd>H</kbd><span>HUD 切替</span></div>
+      <div><kbd>R</kbd><span>開始位置</span></div>
+    </div>
+    <div class="fine">すべての形状・テクスチャ・光はブラウザ内で手続き生成されています · WebGL2 / HDR</div>
+    <div class="fine" style="margin-top:8px;color:rgba(244,239,230,.8)">中文提示：点击按钮进入 · WASD 行走 · 拖动鼠标看四周 · Shift 快走 · 建议用电脑浏览器打开</div>
+  </div>
+</div>
+
+<div id="fatal" hidden>
+  <div>
+    <h2>路地を描画できませんでした</h2>
+    <p id="fatal-msg">WebGL2 と浮動小数点レンダーターゲットに対応したブラウザ（最新の Chrome / Edge / Safari / Firefox）で開いてください。</p>
+  </div>
+</div>
+
+<script>/*__APP_SCRIPT__*/</script>
+</body>
+</html>

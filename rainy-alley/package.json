@@ -1,0 +1,16 @@
+{
+  "name": "rainy-alley-magic-hour",
+  "private": true,
+  "version": "1.0.0",
+  "description": "雨上がりの路地 — 雨后日本小巷：Three.js 单文件实时 HDR 3D 场景",
+  "scripts": {
+    "build": "node build.js",
+    "dev": "node build.js && python3 -m http.server 4173"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
