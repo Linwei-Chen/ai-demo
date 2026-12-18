@@ -1,0 +1,16 @@
+{
+  "name": "jp-alley-magic-hour",
+  "private": true,
+  "version": "1.0.0",
+  "description": "雨上がり路地 — Magic Hour：Qwen3.8 Flash 制作的 Three.js 单文件实时 3D 场景",
+  "scripts": {
+    "build": "node build.js",
+    "dev": "node build.js && python3 -m http.server 4173"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}
