@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05060a">
-<title>雨上がりの路地 — AFTER RAIN / Magic Hour</title>
+<meta name="description" content="雨上がりの路地 — 0素材・純コードの Three.js リアルタイム 3D シーン。Made with DeepSeek V4.1 Flash 1214.">
+<meta name="generator" content="DeepSeek V4.1 Flash 1214">
+<title>雨上がりの路地 — AFTER RAIN / Magic Hour · Made with DeepSeek V4.1 Flash 1214</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121a33'/%3E%3Ccircle cx='43' cy='24' r='11' fill='%23ff9d62'/%3E%3Cpath d='M0 48c12-8 20-6 32-2s22 4 32-2v20H0z' fill='%230b0f18'/%3E%3Cpath d='M20 42c7-1 16-1 24 0' stroke='%23ffd9a0' stroke-width='2' stroke-linecap='round' opacity='.65'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -74,6 +76,14 @@
   .start.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
   .start-inner { max-width: 760px; transform: translateY(0); transition: transform 0.8s cubic-bezier(.2,.7,.2,1); }
   .start.is-hidden .start-inner { transform: translateY(16px); }
+  .made-with {
+    display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; padding: 5px 11px 4px;
+    font-family: var(--hud-font); font-size: 10.5px; letter-spacing: 0.16em; white-space: nowrap;
+    color: #ffe2c2; background: rgba(28, 17, 10, 0.5); border: 1px solid rgba(255, 186, 118, 0.5);
+    border-radius: 999px; text-shadow: 0 0 14px rgba(255, 150, 80, 0.35);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .made-with i { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px rgba(255, 160, 92, 0.9); flex: 0 0 auto; }
   .eyebrow {
     font-family: var(--hud-font); font-size: 11px; letter-spacing: 0.34em; color: var(--amber-soft);
     text-shadow: 0 0 18px rgba(255, 160, 92, 0.4); margin-bottom: 20px;
@@ -161,6 +171,7 @@
   </div>
   <div class="hud-corner hud-bl">
     <span class="pin"></span><span>東京都・世田谷区　雨上がりの路地</span>
+    <span class="hud-sep"></span><span>Made with DeepSeek V4.1 Flash 1214</span>
   </div>
   <div class="hud-corner hud-br">ISO 800　f/2.8　1/60　WB 5600K</div>
   <div id="hint" class="hint">クリックで視点操作を再開</div>
@@ -168,6 +179,7 @@
 
 <div id="start" class="start">
   <div class="start-inner">
+    <div class="made-with"><i></i>MADE WITH DEEPSEEK V4.1 FLASH 1214 · 0 素材纯代码</div>
     <div class="eyebrow">AFTER RAIN — MAGIC HOUR / 18:47</div>
     <h1>雨上がりの路地</h1>
     <p class="lede">夕暮れ、濡れたアスファルトに灯りが滲む。<br>ボディカメラを装着して、東京郊外の細い生活道路を歩く。</p>

@@ -1,5 +1,7 @@
 # 雨上がりの路地 · 雨后日本小巷
 
+> **制作模型：DeepSeek V4.1 Flash 1214** · 由模型从零编写，0 素材、纯代码生成，场景内（开始画面与 HUD）同样带有该标注。
+
 > 零素材、纯代码的实时 3D 雨后日本小巷：Three.js + WebGL2，HDR 光照、云层、积水反射、镜头后期全部在浏览器里现场生成。
 
 [▶ 在线试玩](https://linwei-chen.github.io/ai-demo/rainy-alley/) · [📺 B 站实测视频](https://www.bilibili.com/video/BV1SEUhz3E7E/) · [⬇ 单文件离线版](./index.html)（993 KB）
@@ -12,7 +14,7 @@
 
 整个场景就是一个 993 KB 的 HTML 文件。没有任何外部模型、贴图、字体或 CDN 请求——形状、材质纹理、天空、云、水洼反射、曝光与胶片颗粒都是代码算出来的。双击打开就能玩，断网也可以。
 
-本场景是「实测 DeepSeek V4.1 Flash 1214 前端 3D 能力」时由模型生成的完整项目，制作过程、翻车与修复都记录在视频里：[B 站 · 实测 DeepSeek V4.1 Flash 1214](https://www.bilibili.com/video/BV1SEUhz3E7E/)。
+本场景由 **DeepSeek V4.1 Flash 1214** 制作，也是「实测 DeepSeek V4.1 Flash 1214 前端 3D 能力」的实测项目；制作过程、翻车与修复都记录在视频里：[B 站 · 实测 DeepSeek V4.1 Flash 1214](https://www.bilibili.com/video/BV1SEUhz3E7E/)。
 
 ## 立即体验
 
